@@ -102,9 +102,12 @@
   const cp = (p) => (cfgGet("cpUrl") || "/cp").replace(/\/$/, "") + "/bard-assist/" + p;
   const xsrf = () => decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || "");
   async function request(path, body, accept) {
+    // Laravel reads X-CSRF-TOKEN first. The cookie alone is not enough: another site
+    // on the same parent domain can set a second XSRF-TOKEN and cause a 419.
+    const token = cfgGet("csrfToken");
     const r = await fetch(cp(path), {
       method: body ? "POST" : "GET", credentials: "same-origin",
-      headers: { "Content-Type": "application/json", Accept: accept, "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf() },
+      headers: { "Content-Type": "application/json", Accept: accept, "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf(), ...(token ? { "X-CSRF-TOKEN": token } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
     if (accept !== "application/json") { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); }
