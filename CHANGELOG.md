@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Suggestions no longer fail with 419 when the browser holds a second `XSRF-TOKEN` cookie (for example from a production site on the same parent domain): requests now send the Control Panel's session token as `X-CSRF-TOKEN`.
+
 ## 1.0.2 (2026-10-02)
 
 ### Fixed
